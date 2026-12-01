@@ -578,9 +578,8 @@
     }
 
     function sendQuickPrompt(text) {
-      const input = document.getElementById('userInput');
-      input.value = text;
-      document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+      if (!text) return;
+      submitChatMessage(text);
     }
 
     function clearChat() {
@@ -594,12 +593,16 @@
     async function handleFormSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('userInput');
-      const sendBtn = document.getElementById('sendBtn');
       const message = input.value.trim();
       if (!message) return;
+      input.value = '';
+      await submitChatMessage(message);
+    }
+
+    async function submitChatMessage(message) {
+      const sendBtn = document.getElementById('sendBtn');
 
       appendUserMessage(message);
-      input.value = '';
 
       const loading = document.getElementById('loadingIndicator');
       loading.classList.remove('hidden');
