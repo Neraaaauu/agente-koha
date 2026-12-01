@@ -11,7 +11,7 @@ El sistema permite a los estudiantes consultar material bibliográfico, existenc
 * **Inferencia Local en CPU (Sin Costos de Nube):** Utiliza un Small Language Model (**Qwen 2.5 0.5B Instruct**) cuantizado a 4 bits (**GGUF Q4_K_M, 397 MB**) mediante LLamaSharp con ejecución stateless (`StatelessExecutor`) para evitar saturación de contexto entre consultas consecutivas. Opera on-premise en CPU con un consumo menor a **380 MB de memoria RAM**, sin depender de APIs externas.
 * **Fine-Tuning Especializado:** Ajustado con **LoRA** ($r=32, \alpha=64$) a lo largo de 1,200 pasos sobre un dataset supervisado de **10,000 pares conversacionales** en formato ChatML adaptados a materias de la UABC y jerga estudiantil cimarrona.
 * **Preprocesamiento y Control de Precisión:** Normalización de siglas (*IA, BD, POO, SO*), filtrado de muletillas coloquiales, algoritmos de *stem matching* en español y supresión de falsos positivos en el catálogo.
-* **Interfaz Web (SPA):** Escala base configurada al 125% para lectura cómoda en escritorio y desplazamiento automático al inicio de cada respuesta para consultar resultados extensos sin tener que subir manualmente.
+* **Interfaz Web (SPA):** Diseño institucional UABC enfocado en el usuario, con tipografía legible (`18px` base), columna única centrada, envío de fichas bibliográficas por correo y desplazamiento automático al inicio de cada respuesta.
 
 ---
 
@@ -19,7 +19,8 @@ El sistema permite a los estudiantes consultar material bibliográfico, existenc
 
 * **Nombre oficial:** Unificación de marca a **Cimabot** en `appsettings.json`, `AgentService.cs` y la interfaz web.
 * **Corrección de contexto lleno:** Migración de `InteractiveExecutor` a `StatelessExecutor` en `LocalLlmService.cs` para eliminar el error `ContextOverflowException` tras varias consultas seguidas.
-* **Legibilidad y navegación:** Aumento de escala de interfaz al 125% (`html { font-size: 125%; }`) y ajuste del scroll para posicionar la vista al comienzo de cada respuesta del asistente.
+* **Rediseño de interfaz:** Eliminación de paneles técnicos y métricas internas en `wwwroot/index.html` para dejar una experiencia centrada en la consulta bibliográfica, con escala de lectura cómoda, ejemplos rápidos funcionales y scroll al inicio de cada respuesta.
+* **Envío de fichas por correo:** Se agregó el botón **"Enviar al correo"** en cada resultado junto con `Services/EmailService.cs` y el endpoint `POST /api/books/send-email` para enviar la portada y ficha completa por SMTP (con respaldo `mailto:` si no hay credenciales configuradas).
 
 ---
 
