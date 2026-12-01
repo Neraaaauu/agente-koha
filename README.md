@@ -1,6 +1,6 @@
-# Agente Inteligente - Biblioteca Central UABC (Koha API + SLM Local)
+# Cimabot - Agente Inteligente para la Biblioteca Central UABC
 
-Prototipo funcional (MVP) de un agente conversacional para la Biblioteca Central de la Universidad Autónoma de Baja California (Campus Mexicali), desarrollado en el marco del trabajo terminal de maestría (MTAO, FCITEC - UABC).
+Prototipo funcional (MVP) de **Cimabot**, un agente conversacional para la Biblioteca Central de la Universidad Autónoma de Baja California (Campus Mexicali), desarrollado en el marco del trabajo terminal de maestría (MTAO, FCITEC - UABC).
 
 El sistema permite a los estudiantes consultar material bibliográfico, existencias, estanterías físicas y reglamentos institucionales mediante lenguaje natural coloquial, interactuando de forma desacoplada con la API REST del sistema de gestión bibliotecaria **KOHA**.
 
@@ -8,18 +8,26 @@ El sistema permite a los estudiantes consultar material bibliográfico, existenc
 
 ## Características Principales
 
-* **Inferencia Local en CPU (Sin Costos de Nube):** Utiliza un Small Language Model (**Qwen 2.5 0.5B Instruct**) cuantizado a 4 bits (**GGUF Q4_K_M, 397 MB**) mediante LLamaSharp. Opera de forma 100% on-premise en procesadores convencionales con un consumo menor a **380 MB de memoria RAM**, garantizando privacidad de datos sin pagos por token a APIs externas.
+* **Inferencia Local en CPU (Sin Costos de Nube):** Utiliza un Small Language Model (**Qwen 2.5 0.5B Instruct**) cuantizado a 4 bits (**GGUF Q4_K_M, 397 MB**) mediante LLamaSharp con ejecución stateless (`StatelessExecutor`) para evitar saturación de contexto entre consultas consecutivas. Opera on-premise en CPU con un consumo menor a **380 MB de memoria RAM**, sin depender de APIs externas.
 * **Fine-Tuning Especializado:** Ajustado con **LoRA** ($r=32, \alpha=64$) a lo largo de 1,200 pasos sobre un dataset supervisado de **10,000 pares conversacionales** en formato ChatML adaptados a materias de la UABC y jerga estudiantil cimarrona.
 * **Preprocesamiento y Control de Precisión:** Normalización de siglas (*IA, BD, POO, SO*), filtrado de muletillas coloquiales, algoritmos de *stem matching* en español y supresión de falsos positivos en el catálogo.
-* **Despliegue Contenedorizado:** Totalmente empaquetado con **Docker** y **Docker Compose** para ejecución aislada en servidores Linux compartidos sin alterar otros sistemas.
+* **Interfaz Web (SPA):** Escala base configurada al 125% para lectura cómoda en escritorio y desplazamiento automático al inicio de cada respuesta para consultar resultados extensos sin tener que subir manualmente.
 
 ---
 
-## 📥 Descarga del Modelo Entrenado (GGUF)
+## Cambios Recientes
 
-Debido al límite de tamaño de archivos de GitHub (100 MB), los pesos cuantizados del modelo maestro (~397 MB) se encuentran alojados en Google Drive:
+* **Nombre oficial:** Unificación de marca a **Cimabot** en `appsettings.json`, `AgentService.cs` y la interfaz web.
+* **Corrección de contexto lleno:** Migración de `InteractiveExecutor` a `StatelessExecutor` en `LocalLlmService.cs` para eliminar el error `ContextOverflowException` tras varias consultas seguidas.
+* **Legibilidad y navegación:** Aumento de escala de interfaz al 125% (`html { font-size: 125%; }`) y ajuste del scroll para posicionar la vista al comienzo de cada respuesta del asistente.
 
-👉 **[Descargar qwen_entrenado_koha.gguf desde Google Drive](https://drive.google.com/file/d/12S3ppYByCx_Gpxml4yGP-B8VU0RwXh_C/view?usp=sharing)**
+---
+
+## Descarga del Modelo Entrenado (GGUF)
+
+Debido al límite de tamaño de archivos de GitHub (100 MB), los pesos cuantizados del modelo (~397 MB) se encuentran en Google Drive:
+
+* **[Descargar qwen_entrenado_koha.gguf desde Google Drive](https://drive.google.com/file/d/12S3ppYByCx_Gpxml4yGP-B8VU0RwXh_C/view?usp=sharing)**
 
 Una vez descargado, colócalo en la carpeta `Models/` del proyecto:
 ```bash
