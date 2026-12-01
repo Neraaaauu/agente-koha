@@ -12,8 +12,7 @@ public class LocalLlmService : IDisposable
     private readonly ILogger<LocalLlmService> _logger;
     private readonly IWebHostEnvironment _env;
     private LLamaWeights? _weights;
-    private LLamaContext? _context;
-    private InteractiveExecutor? _executor;
+    private StatelessExecutor? _executor;
     private readonly SemaphoreSlim _semaphore = new(1, 1);
     private bool _isInitialized = false;
 
@@ -50,8 +49,7 @@ public class LocalLlmService : IDisposable
             };
 
             _weights = LLamaWeights.LoadFromFile(parameters);
-            _context = _weights.CreateContext(parameters);
-            _executor = new InteractiveExecutor(_context);
+            _executor = new StatelessExecutor(_weights, parameters);
             _isInitialized = true;
             _logger.LogInformation("Trained Qwen GGUF model loaded successfully into memory!");
         }
@@ -228,7 +226,6 @@ public class LocalLlmService : IDisposable
 
     public void Dispose()
     {
-        _context?.Dispose();
         _weights?.Dispose();
     }
 }

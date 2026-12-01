@@ -45,6 +45,11 @@
   </script>
 
   <style>
+    /* Escala base al 125% para mejor legibilidad en pantallas de escritorio */
+    html {
+      font-size: 125%;
+    }
+
     /* Scrollbar sutil y estilizado */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -257,7 +262,7 @@
             <div class="flex items-center justify-between mb-2">
               <span class="font-bold text-uabc text-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i>
-                BiblioBot Cimarrón
+                Cimabot
               </span>
               <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-mono font-medium">
                 Listo para consultas
@@ -525,7 +530,10 @@
         </div>
       `;
       chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+      // Mostrar desde el inicio de la respuesta del bot en lugar de bajar hasta el final
+      requestAnimationFrame(() => {
+        div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
 
     // 7. Renderizar respuesta del bot
@@ -578,7 +586,7 @@
           <div class="flex items-center justify-between mb-2">
             <span class="font-bold text-uabc text-xs flex items-center gap-1.5">
               <i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i>
-              BiblioBot Cimarrón
+              Cimabot
             </span>
             ${data.detectedIntent ? `<span class="text-[10px] bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded font-mono font-medium">${escapeHtml(data.detectedIntent)}</span>` : ''}
           </div>
@@ -593,7 +601,10 @@
       `;
 
       chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+      // Mostrar desde el inicio de la respuesta del bot en lugar de bajar hasta el final
+      requestAnimationFrame(() => {
+        div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
 
     // 8. Tarjeta de Libro Elegante y Profesional
@@ -677,7 +688,10 @@
         </div>
       `;
       chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+      // Mostrar desde el inicio de la respuesta del bot en lugar de bajar hasta el final
+      requestAnimationFrame(() => {
+        div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
 
     // 10. Formato Markdown ligero

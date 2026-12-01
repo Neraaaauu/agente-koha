@@ -54,7 +54,7 @@ public class AgentService
         {
             return new ChatResponse
             {
-                Reply = "¡Hola! Soy **BiblioBot**, tu asistente inteligente de la Biblioteca Central Mexicali de la UABC. 🎓📚\n\n¿En qué puedo apoyarte hoy? Puedes pedirme recomendaciones de libros, consultar disponibilidad por materia o autor, o buscar referencias para tu proyecto de tesis o materias.",
+                Reply = "¡Hola! Soy **Cimabot**, tu asistente inteligente de la Biblioteca Central Mexicali de la UABC. 🎓📚\n\n¿En qué puedo apoyarte hoy? Puedes pedirme recomendaciones de libros, consultar disponibilidad por materia o autor, o buscar referencias para tu proyecto de tesis o materias.",
                 Books = new List<Biblio>(),
                 SuggestedQuestions = new List<string>
                 {
