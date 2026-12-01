@@ -24,6 +24,15 @@ El sistema permite a los estudiantes consultar material bibliográfico, existenc
 
 ---
 
+## Limitaciones Actuales
+
+* **Catálogo de muestra (`UseMock=true`):** Al no contar todavía con las credenciales OAuth 2.0 de producción de KOHA, las búsquedas responden sobre un catálogo simulado de 750 registros (`catalog_mock.json`) y no contra el inventario en tiempo real de la biblioteca.
+* **Sin descarga ni lectura de libros completos:** El sistema únicamente muestra fichas bibliográficas de referencia (título, autor, clasificación, ubicación física y disponibilidad en sala); no almacena ni distribuye archivos PDF/EPUB de las obras.
+* **Sin desglose de contenido ni tesis digitales:** Los registros actuales no incluyen tablas de contenido completas ni búsqueda en repositorios de tesis digitales, ya que estas capacidades dependen de los metadatos y enlaces que exponga el servidor real de KOHA y los repositorios institucionales.
+* **Envío de correo dependiente de configuración SMTP:** Para que el servidor envíe correos automáticamente es necesario definir `EmailSettings:SenderEmail` y `EmailSettings:SenderPassword` en un archivo local (`appsettings.Production.json`) o mediante variables de entorno; de lo contrario, la interfaz abre el cliente de correo del usuario (`mailto:`).
+
+---
+
 ## Descarga del Modelo Entrenado (GGUF)
 
 Debido al límite de tamaño de archivos de GitHub (100 MB), los pesos cuantizados del modelo (~397 MB) se encuentran en Google Drive:
