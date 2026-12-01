@@ -13,3 +13,7 @@ Models/*.gguf
 # Presentaciones y logs locales
 *.pptx
 *.log
+
+# Credenciales locales (no subir a GitHub)
+appsettings.Production.json
+appsettings.Development.json
