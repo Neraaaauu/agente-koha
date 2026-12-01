@@ -17,6 +17,7 @@ else
 }
 
 builder.Services.AddSingleton<LocalLlmService>();
+builder.Services.AddSingleton<EmailService>();
 builder.Services.AddScoped<AgentService>();
 
 // habilito cors por si consumo el api desde otra ip o puerto
@@ -78,6 +79,19 @@ app.MapGet("/api/status", async (IKohaService kohaService, LocalLlmService local
         kohaBaseUrl = config["KohaApi:BaseUrl"],
         indexedRecords = total
     });
+});
+
+// envio de ficha bibliografica por correo
+app.MapPost("/api/books/send-email", async (SendBookEmailRequest request, EmailService emailService) =>
+{
+    var result = await emailService.SendBookInfoAsync(request);
+    if (result.Success)
+    {
+        return Results.Ok(new { sent = true, message = result.Message });
+    }
+
+    var statusCode = result.IsConfigured ? StatusCodes.Status400BadRequest : StatusCodes.Status503ServiceUnavailable;
+    return Results.Json(new { sent = false, configured = result.IsConfigured, error = result.Message }, statusCode: statusCode);
 });
 
 app.Run("http://localhost:5000");

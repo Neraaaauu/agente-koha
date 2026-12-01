@@ -352,7 +352,74 @@
     </div>
   </div>
 
+  <!-- Modal: Enviar ficha de libro al correo -->
+  <div id="modalEmail" class="hidden fixed inset-0 z-50 bg-slate-950/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalEmailTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden message-enter">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="modalEmailTitle" class="font-bold text-lg text-slate-900">
+            Enviar ficha al correo
+          </h2>
+          <p class="text-xs text-slate-500">
+            Recibe la portada y los datos de ubicación del ejemplar
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleModal('modalEmail')"
+          class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition"
+          aria-label="Cerrar ventana"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="emailForm" onsubmit="handleEmailSubmit(event)" class="p-5 space-y-4">
+        <div id="emailBookPreview" class="flex gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-xl"></div>
+
+        <div>
+          <label for="emailRecipient" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Correo electrónico de destino
+          </label>
+          <input
+            type="email"
+            id="emailRecipient"
+            required
+            placeholder="ejemplo@uabc.edu.mx"
+            class="w-full bg-white border border-slate-300 focus:border-uabc focus:ring-2 focus:ring-uabc/15 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition"
+          />
+        </div>
+
+        <div id="emailFeedback" class="hidden text-xs rounded-xl p-3 border"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onclick="toggleModal('modalEmail')"
+            class="text-xs font-medium text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg hover:bg-slate-100 transition min-h-[38px]"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            id="emailSubmitBtn"
+            class="bg-uabc hover:bg-uabc-dark text-white text-xs font-semibold px-4 py-2 rounded-lg transition min-h-[38px] inline-flex items-center gap-1.5"
+          >
+            <span>Enviar ficha</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const renderedBooksMap = new Map();
+    let bookCounter = 0;
+    let selectedBookForEmail = null;
+
     // Verificación silenciosa de estado del servicio
     async function initStatus() {
       try {
@@ -368,21 +435,147 @@
       if (modal) modal.classList.toggle('hidden');
     }
 
-    // Cerrar modal con Escape o clic fuera del cuadro
+    // Cerrar modales con Escape o clic fuera del cuadro
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        const modal = document.getElementById('modalInfo');
-        if (modal && !modal.classList.contains('hidden')) {
-          modal.classList.add('hidden');
-        }
+        ['modalInfo', 'modalEmail'].forEach(id => {
+          const modal = document.getElementById(id);
+          if (modal && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+          }
+        });
       }
     });
 
-    document.getElementById('modalInfo').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        toggleModal('modalInfo');
-      }
+    ['modalInfo', 'modalEmail'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+          toggleModal(id);
+        }
+      });
     });
+
+    function openEmailModal(bookKey) {
+      const book = renderedBooksMap.get(bookKey);
+      if (!book) return;
+      selectedBookForEmail = book;
+
+      const fallbackCover = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=300';
+      const firstItem = (book.items && book.items.length > 0) ? book.items[0] : null;
+      const callNumber = book.call_number || (firstItem ? firstItem.item_call_number : 'S/C');
+
+      document.getElementById('emailBookPreview').innerHTML = `
+        <img
+          src="${escapeHtml(book.cover_url || fallbackCover)}"
+          alt="Portada"
+          class="w-11 h-16 object-cover rounded border border-slate-200 flex-shrink-0"
+          onerror="this.src='${fallbackCover}'"
+        />
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-900 line-clamp-2">${escapeHtml(book.title)}</p>
+          <p class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHtml(book.author || 'Autor no registrado')}</p>
+          <p class="text-[11px] font-mono text-uabc mt-0.5">${escapeHtml(callNumber)}</p>
+        </div>
+      `;
+
+      const feedback = document.getElementById('emailFeedback');
+      feedback.classList.add('hidden');
+      feedback.innerHTML = '';
+
+      const emailInput = document.getElementById('emailRecipient');
+      const savedEmail = localStorage.getItem('cimabot_last_email');
+      if (savedEmail && !emailInput.value) {
+        emailInput.value = savedEmail;
+      }
+
+      toggleModal('modalEmail');
+      setTimeout(() => emailInput.focus(), 50);
+    }
+
+    function buildMailtoHref(recipient, book) {
+      const firstItem = (book.items && book.items.length > 0) ? book.items[0] : null;
+      const callNumber = book.call_number || (firstItem ? firstItem.item_call_number : 'S/C');
+      const subject = `Ficha bibliográfica: ${book.title} — Biblioteca Central UABC`;
+      const lines = [
+        `Título: ${book.title}`,
+        `Autor: ${book.author || 'No registrado'}`,
+        `Editorial: ${book.publisher || 'No especificada'}`,
+        `Año: ${book.publication_year || 'No especificado'}`,
+        `Signatura topográfica: ${callNumber}`,
+        `Ubicación: ${firstItem ? firstItem.location : 'Estantería Central'}`,
+        firstItem && firstItem.barcode ? `Inventario: ${firstItem.barcode}` : null,
+        book.cover_url ? `Portada: ${book.cover_url}` : null
+      ].filter(Boolean);
+
+      return `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    async function handleEmailSubmit(e) {
+      e.preventDefault();
+      if (!selectedBookForEmail) return;
+
+      const emailInput = document.getElementById('emailRecipient');
+      const submitBtn = document.getElementById('emailSubmitBtn');
+      const feedback = document.getElementById('emailFeedback');
+      const recipient = emailInput.value.trim();
+      if (!recipient) return;
+
+      localStorage.setItem('cimabot_last_email', recipient);
+
+      const firstItem = (selectedBookForEmail.items && selectedBookForEmail.items.length > 0)
+        ? selectedBookForEmail.items[0]
+        : null;
+      const callNumber = selectedBookForEmail.call_number || (firstItem ? firstItem.item_call_number : 'S/C');
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      feedback.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/books/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: recipient,
+            title: selectedBookForEmail.title,
+            author: selectedBookForEmail.author || null,
+            publisher: selectedBookForEmail.publisher || null,
+            edition: selectedBookForEmail.edition || null,
+            publicationYear: selectedBookForEmail.publication_year || null,
+            callNumber: callNumber,
+            location: firstItem ? firstItem.location : 'Estantería Central',
+            barcode: firstItem ? firstItem.barcode : null,
+            isbn: selectedBookForEmail.isbn || null,
+            coverUrl: selectedBookForEmail.cover_url || null
+          })
+        });
+
+        const data = await res.json();
+        feedback.classList.remove('hidden');
+
+        if (res.ok && data.sent) {
+          feedback.className = 'text-xs rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-800';
+          feedback.textContent = data.message || 'Ficha enviada correctamente.';
+        } else if (data.configured === false) {
+          const mailto = buildMailtoHref(recipient, selectedBookForEmail);
+          feedback.className = 'text-xs rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-900 space-y-1.5';
+          feedback.innerHTML = `
+            <p>${escapeHtml(data.error)}</p>
+            <a href="${mailto}" class="inline-block font-semibold text-uabc underline">Abrir en mi aplicación de correo</a>
+          `;
+        } else {
+          feedback.className = 'text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800';
+          feedback.textContent = data.error || 'No se pudo enviar el correo.';
+        }
+      } catch (err) {
+        feedback.classList.remove('hidden');
+        feedback.className = 'text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800';
+        feedback.textContent = 'Error de conexión al intentar enviar el correo.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+    }
 
     function sendQuickPrompt(text) {
       const input = document.getElementById('userInput');
@@ -519,6 +712,9 @@
     }
 
     function renderBookCard(b) {
+      const bookKey = `book_${++bookCounter}`;
+      renderedBooksMap.set(bookKey, b);
+
       const isAvail = b.items && b.items.some(i => i.status.toLowerCase() === 'disponible');
       const statusClass = isAvail
         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -560,16 +756,30 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="text-slate-500">Clasificación:</span>
-                <span class="font-mono font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200/80">
-                  ${escapeHtml(callNumber)}
-                </span>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">Clasificación:</span>
+                  <span class="font-mono font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200/80">
+                    ${escapeHtml(callNumber)}
+                  </span>
+                </div>
+
+                <div class="text-slate-600 font-medium">
+                  ${firstItem ? escapeHtml(firstItem.location) : 'Estantería Central'}
+                </div>
               </div>
 
-              <div class="text-slate-600 font-medium">
-                ${firstItem ? escapeHtml(firstItem.location) : 'Estantería Central'}
-              </div>
+              <button
+                type="button"
+                onclick="openEmailModal('${bookKey}')"
+                class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-uabc hover:text-uabc-dark bg-uabc-tint hover:bg-emerald-100/70 border border-uabc-border px-2.5 py-1 rounded-lg transition"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span>Enviar al correo</span>
+              </button>
             </div>
           </div>
         </div>
